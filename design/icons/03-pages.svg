@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="tile" x2=".5" y2="1"><stop stop-color="#ffc16b"/><stop offset=".58" stop-color="#ff7945"/><stop offset="1" stop-color="#e74a35"/></linearGradient>
+    <linearGradient id="page" x2=".2" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#ffefdb"/></linearGradient>
+    <linearGradient id="back" x2="1" y2="1"><stop stop-color="#a53329"/><stop offset="1" stop-color="#ffac59"/></linearGradient>
+    <linearGradient id="text" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff8750"/><stop offset="1" stop-color="#dd4124"/></linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="31" fill="#c43926"/>
+  <rect x="6" y="5" width="116" height="115" rx="31" fill="url(#tile)"/>
+  <rect x="7.5" y="6.5" width="113" height="112" rx="29.5" stroke="#fffadf" stroke-opacity=".32" stroke-width="1.6" fill="none"/>
+  <rect x="23" y="31" width="60" height="74" rx="11" fill="url(#back)" transform="rotate(-16 53 68)"/>
+  <rect x="32" y="25" width="60" height="79" rx="11" fill="#ffc996" transform="rotate(-5 62 64)"/>
+  <g transform="rotate(10 71 64)">
+    <rect x="42" y="26" width="60" height="81" rx="11" fill="#9c3025" opacity=".26"/>
+    <rect x="42" y="22" width="60" height="81" rx="11" fill="url(#page)"/>
+    <path fill="url(#text)" d="M56 59Q56 55 60 55H84Q88 55 88 59T84 63H60Q56 63 56 59ZM56 76Q56 72 60 72H76Q80 72 80 76T76 80H60Q56 80 56 76Z"/>
+    <path fill="#ea4932" d="M75 22H89V46L82 41 75 46Z"/>
+  </g>
+</svg>

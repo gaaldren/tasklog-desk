@@ -1,0 +1,36 @@
+name: Build Windows
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  portable:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check shared logic
+        shell: pwsh
+        run: node --test tests/journal.test.js
+      - name: Build Windows x64
+        shell: pwsh
+        run: ./windows/build.ps1 -FetchWebView2
+      - name: Verify package
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem dist/windows -File -Recurse
+          $expected = @(Get-ChildItem shared -Recurse -File | Where-Object Extension -in '.js','.html','.css','.svg')
+          if ($files.Count -ne (7 + $expected.Count) -or ($files | Where-Object Extension -in '.json','.pdf','.csv','.xlsx')) {
+            throw 'Unexpected output files'
+          }
+          if (!(Test-Path -LiteralPath 'dist/windows/Журнал.exe')) {throw 'Missing Windows executable'}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: work-journal-windows-x64
+          path: dist/windows/
+          if-no-files-found: error
+          retention-days: 7

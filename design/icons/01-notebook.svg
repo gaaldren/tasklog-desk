@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="spine" x2="0.85" y2="1">
+      <stop stop-color="#9889ff"/><stop offset="0.43" stop-color="#6c53de"/><stop offset="1" stop-color="#422398"/>
+    </linearGradient>
+    <linearGradient id="cover" x2="0.45" y2="1">
+      <stop stop-color="#9586ff"/><stop offset=".45" stop-color="#7150eb"/><stop offset="1" stop-color="#4830b5"/>
+    </linearGradient>
+    <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#bcb9fb"/><stop offset="1" stop-color="#f6f7ff"/></linearGradient>
+    <linearGradient id="ribbon" x2="0.6" y2="1"><stop stop-color="#ff885d"/><stop offset="1" stop-color="#ffb562"/></linearGradient>
+  </defs>
+  <path fill="#352378" d="M14 27Q14 8 34 8H105Q114 8 114 18V109Q114 118 105 118H32Q14 118 14 100Z"/>
+  <rect x="17" y="95" width="94" height="18" rx="9" fill="url(#paper)"/>
+  <path d="M29 108H111" stroke="#938dd4" stroke-opacity=".4" stroke-width="1.5"/>
+  <path fill="url(#spine)" d="M14 105V27Q14 8 34 8H104Q114 8 114 18V91Q114 99 105 99H31Q20 99 14 105Z"/>
+  <path fill="url(#cover)" d="M35 8H104Q114 8 114 18V91Q114 99 105 99H35Z"/>
+  <path fill="none" stroke="#d4cbff" stroke-opacity=".5" stroke-width="1.5" d="M16 33V28Q16 10 34 10H103Q112 10 112 19"/>
+  <path stroke="#3b2784" stroke-opacity=".36" stroke-width="2" d="M33 10V98"/>
+  <path fill="url(#ribbon)" d="M78 99H94V123L86 118 78 123Z"/>
+  <circle cx="74" cy="54" r="26" fill="#412690" opacity=".22"/>
+  <g fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="74" cy="52.5" r="25.5"/>
+    <path d="M74 39V53L84 59" stroke-width="6.5"/>
+  </g>
+</svg>

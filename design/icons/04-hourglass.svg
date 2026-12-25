@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="base" x2=".35" y2="1"><stop stop-color="#fff"/><stop offset=".72" stop-color="#edf0ff"/><stop offset="1" stop-color="#d8daf5"/></linearGradient>
+    <linearGradient id="a" x1=".1" y1=".1" x2=".9" y2=".95"><stop stop-color="#4dd5f6"/><stop offset=".48" stop-color="#3364ea"/><stop offset="1" stop-color="#4727bb"/></linearGradient>
+    <linearGradient id="b" x1="1" y1=".1" x2="0" y2=".9"><stop stop-color="#d893ff"/><stop offset=".48" stop-color="#9955eb"/><stop offset="1" stop-color="#5836d3"/></linearGradient>
+    <linearGradient id="c" x2="1" y2="0"><stop stop-color="#5556ec"/><stop offset="1" stop-color="#8b55f4"/></linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="31" fill="#a8aed2"/>
+  <rect x="6.5" y="5.5" width="115" height="114" rx="30.5" fill="url(#base)" stroke="#d6dbef"/>
+  <path fill="url(#b)" d="M32 29H96C95 61 48 78 48 97H31C31 71 69 57 77 41H42Z"/>
+  <path fill="url(#a)" d="M96 97H79C78 78 32 59 32 29H50C50 50 96 67 96 97Z"/>
+  <path fill="url(#c)" d="M34 22H94a7 7 0 0 1 0 14H34a7 7 0 0 1 0-14Z"/>
+  <path fill="url(#a)" d="M34 90H94a7 7 0 0 1 0 14H34a7 7 0 0 1 0-14Z"/>
+  <path fill="#9966ed" d="M50 90 61 80Q64 77 67 80L78 90Z"/>
+</svg>

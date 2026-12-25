@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Журнал работ</title>
+<link rel="stylesheet" href="./ui/base.css">
+<link rel="stylesheet" href="./ui/journal.css">
+<body>
+<aside id="rescue" hidden>
+<h2>Не удалось прочитать журнал</h2>
+<p id="reason"></p>
+<p>Можно восстановить предыдущую версию или выбрать исправный файл. При необходимости сначала скопируйте повреждённый файл вручную.</p>
+<button class="primary" id="rescueBackup">Вернуть предыдущую версию</button> <button class="pill" id="rescueFile">Выбрать файл</button></aside>
+<input id="importFile" hidden type="file" accept=".json,application/json">
+<main inert>
+<nav aria-label="Разделы">
+<div id="tabs"><span id="slider" aria-hidden="true"></span>
+<button id="journalTab" aria-pressed="true">Журнал</button>
+<button id="allTab" aria-pressed="false">История</button>
+<button id="reportTab" aria-pressed="false">Отчёт</button></div></nav>
+<header>
+<h1 id="title">Журнал работ</h1>
+</header>
+<p role="alert" id="warning" hidden></p>
+<section id="journal">
+<form class="card" id="form">
+<div class="top">
+<label for="work">Новая запись</label>
+<div class="when">
+<button class="pill" type="button" id="day" aria-haspopup="dialog" aria-controls="cal" aria-expanded="false">Сегодня</button>
+<button class="pill" type="button" id="endToggle" aria-expanded="false">Сейчас · МСК</button>
+<div class="endFields" id="endFields" hidden>
+<label for="endTime">До <input id="endTime" type="time" aria-label="Время окончания по Москве" step="1"> МСК</label>
+<button type="button" class="textAction" id="liveTime">Сейчас</button></div></div></div>
+<textarea id="work" placeholder="Что ты сделал?" rows="1"></textarea>
+<button type="button" id="linkToggle" aria-expanded="false" aria-controls="linkBox">Ссылка на результат</button>
+<div id="linkBox" hidden>
+<label class="field">
+<input id="link" type="text" aria-label="Ссылка на страницу с результатом" placeholder="https://example.com"></label></div>
+<div id="interval" class="subtle" aria-live="polite"></div>
+<div class="bottom">
+<div class="duration"><i data-icon="clock"></i>
+<label class="field">
+<input id="hours" aria-label="Часы" inputmode="numeric" maxlength="2" placeholder="0">
+<span>ч</span></label>
+<label class="field">
+<input id="minutes" aria-label="Минуты" inputmode="numeric" maxlength="2" placeholder="0">
+<span>мин</span></label></div>
+<div class="formActions">
+<button type="button" id="cancelEdit" class="pill cancelEdit" hidden>Отмена</button>
+<button id="submitEntry" class="primary">Добавить запись</button></div></div>
+<p id="feedback" role="status"></p></form>
+<div class="sectionHead">
+<div><h2>Последние записи</h2><p class="subtle" id="recentCount"></p></div>
+<button class="textAction" id="seeAll">Вся история</button></div>
+<div id="history"></div></section>
+<section id="all" hidden>
+<div class="card filtersCard">
+<div class="field search"><i data-icon="search"></i>
+<input type="search" id="query" placeholder="Поиск по описанию или ссылке" aria-label="Поиск по описанию или ссылке" autocomplete="off">
+<button class="mini" id="clearSearch" aria-label="Очистить поиск" hidden><i data-icon="x"></i></button></div>
+<input type="hidden" id="since"><input type="hidden" id="until">
+<button id="historyPeriod" class="field picker" aria-haspopup="dialog" aria-controls="cal" aria-expanded="false"></button>
+<select id="status" hidden aria-label="Статус отчёта">
+<option value="">Все записи</option><option value="open">Не отправлены</option><option value="sent">Отправлены</option></select>
+<button class="field picker" id="statusButton" aria-haspopup="listbox" aria-expanded="false"></button>
+<button class="mini" id="resetFilters" aria-label="Сбросить фильтры"><i data-icon="reset"></i></button>
+</div>
+<div class="sectionHead">
+<h2 id="countAll"></h2>
+<b id="timeAll"></b></div>
+<div id="allRows"></div>
+<button class="pill" id="more" hidden>Показать ещё</button></section>
+<section id="report" hidden>
+<div id="archiveLabel" hidden><select id="archive" hidden></select>
+<button class="field picker" id="archiveButton" aria-haspopup="listbox" aria-expanded="false"></button></div>
+<div class="reportBar"><div class="filters">
+<button class="preset" aria-pressed="true" data-days="14">За 2 недели</button>
+<button class="preset" aria-pressed="false" data-days="month">Этот месяц</button>
+<button class="preset" aria-pressed="false" data-days="custom" id="reportPeriod" aria-haspopup="dialog" aria-controls="cal" aria-expanded="false">Свой период</button></div>
+<input hidden id="from"><input hidden id="to">
+<details id="rateSettings">
+<summary><i data-icon="rate"></i>Ставка <span id="currentRate"></span></summary>
+<form class="rateRow" id="rateForm">
+<label class="field">
+<input id="rateInput" inputmode="decimal" aria-label="Ставка в рублях за час" placeholder="0" autocomplete="off">
+<span aria-hidden="true">₽/ч</span></label>
+<button type="submit" id="saveRate" class="pill">Сохранить ставку</button></form>
+<small id="rateMsg" role="status"></small></details>
+</div>
+<article class="card paper">
+<h2>Выполненные работы</h2>
+<p id="period" class="sub"></p>
+<div class="list" id="details"></div>
+<div class="summary">
+<div>
+<span>Общее время</span>
+<strong id="sum"></strong></div>
+<div id="rateLine">
+<span>Ставка</span>
+<strong id="rateText"></strong></div>
+<div id="amountLine">
+<span>К оплате</span>
+<strong id="amount"></strong></div></div></article>
+<p class="reportActions">
+<button id="print" class="primary">Сохранить PDF</button> <button id="sendReport" class="pill">Отметить отправленным</button></p></section>
+<details id="backup">
+<summary><i data-icon="sync"></i>Обмен и резервная копия</summary>
+<p>Для другого компьютера сохраните журнал в один файл. При объединении вы выберете, какие записи и правки принять.</p>
+<div class="formActions">
+<button id="exportData" class="pill">Экспорт журнала</button>
+<button id="importData" class="pill">Объединить из файла</button></div>
+<details id="restore">
+<summary>Восстановление журнала</summary>
+<p>Работы.backup.json хранит одну предыдущую версию рядом с Работы.json. Восстановление полностью заменит журнал.</p>
+<div class="formActions">
+<button class="pill" id="useBackup">Вернуть предыдущую версию</button>
+<button class="pill" id="restoreFile">Заменить из файла</button></div></details></details></main>
+<dialog id="mergeDialog" aria-labelledby="mergeTitle">
+<article>
+<div class="dialogHead">
+<h2 id="mergeTitle">Сравнение журналов</h2>
+<button class="close" id="closeMerge" aria-label="Закрыть">×</button></div>
+<p class="sub" id="mergeInfo"></p>
+<div id="changes"></div>
+<p class="sub" id="mergeNote"></p>
+<p id="mergeError" role="alert"></p>
+<div class="dialogFoot">
+<button class="pill" id="cancelMerge">Отмена</button>
+<button class="primary" id="applyMerge">Объединить</button></div></article></dialog>
+<dialog id="entryDialog" aria-labelledby="modalTitle">
+<article>
+<div class="dialogHead">
+<h2 id="modalTitle">Запись</h2>
+<button id="closeEntry" class="close" aria-label="Закрыть">×</button></div>
+<p id="meta" class="sub"></p>
+<p id="fullText" class="bodyText"></p>
+<a id="modalLink" class="result" target="_blank" rel="noopener noreferrer">Посмотреть результат ↗</a>
+<p id="confirmDelete" hidden>Удалить эту запись из журнала и отчёта?</p>
+<div class="dialogFoot">
+<button id="deleteEntry" class="pill danger">Удалить</button>
+<button id="editEntry" class="primary">Изменить</button></div></article></dialog>
+<div id="cal" class="popup" hidden role="dialog" aria-label="Выбор даты"></div>
+<div id="options" class="popup" hidden role="listbox" tabindex="-1"></div>
+<dialog id="decision" aria-labelledby="decisionTitle">
+<article>
+<h2 id="decisionTitle"></h2>
+<p id="decisionText" class="bodyText"></p>
+<form method="dialog" class="formActions">
+<button value="cancel" class="pill" autofocus>Отмена</button>
+<button id="decisionYes" value="yes" class="primary"></button></form></article></dialog>
+<script type="module" src="./app.js"></script>
+</body></html>
