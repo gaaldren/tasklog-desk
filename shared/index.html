@@ -22,6 +22,11 @@
 <header>
 <h1 id="title">Журнал работ</h1>
 </header>
+<div id="updateOffer" hidden>
+<span id="releaseName"></span>
+<a class="textAction" id="releaseNotes" target="_blank" rel="noopener noreferrer">Что нового ↗</a>
+<button id="installUpdate" class="primary">Обновить</button>
+</div>
 <p role="alert" id="warning" hidden></p>
 <section id="journal">
 <form class="card" id="form">
@@ -116,7 +121,13 @@
 <p>Работы.backup.json хранит одну предыдущую версию рядом с Работы.json. Восстановление полностью заменит журнал.</p>
 <div class="formActions">
 <button class="pill" id="useBackup">Вернуть предыдущую версию</button>
-<button class="pill" id="restoreFile">Заменить из файла</button></div></details></details></main>
+<button class="pill" id="restoreFile">Заменить из файла</button></div></details></details>
+<footer id="updates" hidden>
+<span id="product"></span>
+<button class="textAction" id="checkUpdate">Проверить обновления</button>
+<label><input type="checkbox" id="autoUpdate"> Проверять раз в день</label>
+<div id="updateStatus" role="status"></div>
+</footer></main>
 <dialog id="mergeDialog" aria-labelledby="mergeTitle">
 <article>
 <div class="dialogHead">

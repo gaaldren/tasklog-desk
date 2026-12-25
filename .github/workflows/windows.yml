@@ -1,6 +1,11 @@
 name: Build Windows
 on:
   workflow_dispatch:
+    inputs:
+      draft:
+        description: Prepare a draft GitHub Release from main
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -9,6 +14,8 @@ jobs:
   portable:
     runs-on: windows-2025
     timeout-minutes: 10
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -19,7 +26,11 @@ jobs:
       - name: Build Windows x64
         shell: pwsh
         run: ./windows/build.ps1 -FetchWebView2
+      - name: Exercise installer and rollback
+        shell: pwsh
+        run: ./tests/update.ps1
       - name: Verify package
+        id: meta
         shell: pwsh
         run: |
           $files = Get-ChildItem dist/windows -File -Recurse
@@ -27,10 +38,36 @@ jobs:
           if ($files.Count -ne (7 + $expected.Count) -or ($files | Where-Object Extension -in '.json','.pdf','.csv','.xlsx')) {
             throw 'Unexpected output files'
           }
-          if (!(Test-Path -LiteralPath 'dist/windows/Журнал.exe')) {throw 'Missing Windows executable'}
+          $app = Get-Content package.json -Raw | ConvertFrom-Json
+          if ($env:GITHUB_REPOSITORY -cne "$($app.releaseOwner)/$($app.name)") { throw 'Check release repository in package.json' }
+          "tag=v$($app.version)" >> $env:GITHUB_OUTPUT
       - uses: actions/upload-artifact@v7
         with:
-          name: work-journal-windows-x64
-          path: dist/windows/
+          name: windows-release
+          path: dist/*-windows-x64.zip
           if-no-files-found: error
           retention-days: 7
+
+  draft:
+    if: inputs.draft && github.ref == 'refs/heads/main'
+    needs: portable
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows-release
+      - name: Prepare release for review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.portable.outputs.tag }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if gh release view "$TAG" &>/dev/null || gh api "repos/$GH_REPO/git/ref/tags/$TAG" &>/dev/null; then
+            echo "Version already exists. Increment package.json first."
+            exit 1
+          fi
+          gh release create "$TAG" ./*-windows-x64.zip --draft --target "$GITHUB_SHA" --title "$TAG" --generate-notes

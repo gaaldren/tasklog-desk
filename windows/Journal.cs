@@ -10,7 +10,7 @@ using System.Collections.Generic;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
-internal class JournalWindow : Form {
+internal partial class JournalWindow : Form {
     const string Home = "https://journal.invalid/index.html";
     static readonly string Root = AppDomain.CurrentDomain.BaseDirectory;
     static readonly string Lib = Path.Combine(Root, "lib");
@@ -28,7 +28,7 @@ internal class JournalWindow : Form {
         Application.Run(new JournalWindow());
     }
     public JournalWindow(){
-        Text="Журнал работ";
+        Text=Product.Name;
         Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         StartPosition=FormStartPosition.CenterScreen;
         MinimumSize=new Size(400,460);
@@ -49,8 +49,16 @@ internal class JournalWindow : Form {
     }
     async void Initialize(object sender,EventArgs args){
         try {
+            await FinishUpdate(Environment.GetCommandLineArgs());
             CoreWebView2Environment.SetLoaderDllFolderPath(Lib);
-            string profile=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"WorkJournal","WebView");
+            // Existing portable installations can keep their local draft storage.
+            string setting=Path.Combine(Lib,"profile.local"), profileName="WorkJournal";
+            if(File.Exists(setting)){
+                string local=File.ReadAllText(setting).Trim();
+                if(System.Text.RegularExpressions.Regex.IsMatch(local,@"\A[A-Za-z0-9_-]{1,60}TimeJournal\z"))
+                    profileName=local;
+            }
+            string profile=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),profileName,"WebView");
             var env=await CoreWebView2Environment.CreateAsync(null,profile);
             await web.EnsureCoreWebView2Async(env);
             var core=web.CoreWebView2;
@@ -108,7 +116,12 @@ internal class JournalWindow : Form {
             id=Convert.ToInt32(req["id"]);
             string op=(string)req["op"];object result;
             if(busy)throw new IOException("Дождитесь окончания операции.");
-            if(op=="pdf"||op=="export"){
+            if(op=="about")result=new {name=Product.Name, version=Product.Current, repo=Product.Repo};
+            else if(op=="checkUpdate")result=await CheckUpdate();
+            else if(op=="installUpdate"){
+                busy=true;
+                try{await Task.Yield();await StartUpdate((string)req["version"]);result=true;}finally{busy=false;}
+            }else if(op=="pdf"||op=="export"){
                 busy=true;
                 try{await Task.Yield();result=await Export(op=="pdf",req);}finally{busy=false;}
             }else if(op=="load"||op=="save"||op=="backup"||op=="recover")result=store.Access(op,req);

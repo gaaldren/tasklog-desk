@@ -1,5 +1,9 @@
 {
-  "name": "work-journal",
+  "name": "tasklog-desk",
+  "productName": "TaskLog Desk",
+  "version": "1.0.0",
+  "releaseOwner": "gaaldren",
+  "releaseOwnerId": 82946407,
   "private": true,
   "type": "module",
   "engines": { "node": ">=22" },

@@ -5,6 +5,7 @@ import { createHost } from './platform/bridge.js';
 import { $, buttonText, plural } from './ui/elements.js';
 import { createEntryList } from './ui/entries.js';
 import { createControls } from './ui/controls.js';
+import { setupUpdates } from './ui/updates.js';
 import { setupExchange } from './ui/exchange.js';
 const host = createHost(window.journalBridge ?? window.chrome?.webview);
 const session = { key: '', stamp: '', ready: false };
@@ -493,4 +494,4 @@ const { moveSlider, shortRange, closeCal, updateFilters, updateReportFilters, re
 });
 setupExchange({
     host, session, book, setBook, commit, warning, ask, tab, resetTime, setReport, fillForm, setTime, linkLabel, saveDraft
-});
+}).then(() => setupUpdates(host, () => !writing && !editing && session.ready, warning));
